@@ -1,5 +1,5 @@
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = "https://aktucampusnotes.onrender.com";
 
 const content = document.getElementById("content-section");
 const container = document.getElementById("items-container");
