@@ -19,7 +19,7 @@ from models import Paper, Note, ExpectedPaper
 from database import get_db
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 router = APIRouter(
     prefix="/admin",
@@ -62,11 +62,21 @@ def save_pdf(upload_file: UploadFile):
     return str(file_path)
 
 
+def save_record(db: Session, record, file_path: str):
+    try:
+        db.add(record)
+        db.commit()
+        db.refresh(record)
+    except Exception:
+        db.rollback()
+        Path(file_path).unlink(missing_ok=True)
+        raise
+
+
 @router.post("/papers", dependencies=[Depends(verify_admin)])
 def upload_paper(
     title: str = Form(...),
     year: int = Form(...),
-    branch: str = Form(...),
     subject: str = Form(...),
     pdf: UploadFile = File(...),
     db: Session = Depends(get_db)
@@ -76,14 +86,11 @@ def upload_paper(
     paper = Paper(
         title=title,
         year=year,
-        branch=branch,
         subject=subject,
         file_path=file_path
     )
 
-    db.add(paper)
-    db.commit()
-    db.refresh(paper)
+    save_record(db, paper, file_path)
 
     return {
         "message": "Paper uploaded successfully",
@@ -112,9 +119,7 @@ def upload_note(
         file_path=file_path
     )
 
-    db.add(note)
-    db.commit()
-    db.refresh(note)
+    save_record(db, note, file_path)
 
     return {
         "message": "Notes uploaded successfully",
@@ -170,7 +175,6 @@ def extract_pdf_text(
 def upload_expected_paper(
     title: str = Form(...),
     year: int = Form(...),
-    branch: str = Form(...),
     subject: str = Form(...),
     pdf: UploadFile = File(...),
     db: Session = Depends(get_db)
@@ -180,14 +184,11 @@ def upload_expected_paper(
     paper = ExpectedPaper(
         title=title,
         year=year,
-        branch=branch,
         subject=subject,
         file_path=file_path
     )
 
-    db.add(paper)
-    db.commit()
-    db.refresh(paper)
+    save_record(db, paper, file_path)
 
     return {
         "message": "Expected paper uploaded successfully",

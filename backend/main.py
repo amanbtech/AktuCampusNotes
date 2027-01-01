@@ -1,14 +1,22 @@
 
+import os
+import sys
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parent
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
 from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from database import engine, Base, get_db
 import models
 from models import ExpectedPaper
 from routes import papers, notes, admin
-from fastapi.responses import FileResponse
-from pathlib import Path
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
@@ -23,14 +31,22 @@ app = FastAPI(
 
 
 # CORS configuration
+default_origins = [
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+    "http://127.0.0.1:63342",
+    "http://localhost:63342",
+    "https://amanbtech.github.io",
+]
+extra_origins = [
+    origin.strip()
+    for origin in os.getenv("ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://127.0.0.1:5500",
-        "http://localhost:5500",
-        "http://127.0.0.1:63342",
-        "http://localhost:63342"
-    ],
+    allow_origins=list(dict.fromkeys(default_origins + extra_origins)),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -53,7 +69,7 @@ def home():
 @app.get("/health")
 def health_check(db: Session = Depends(get_db)):
     try:
-        db.execute(__import__("sqlalchemy").text("SELECT 1"))
+        db.execute(text("SELECT 1"))
         return {
             "status": "healthy",
             "database": "connected"
@@ -121,6 +137,12 @@ def download_expected_paper(
         raise HTTPException(
             status_code=404,
             detail="Expected paper not found"
+        )
+
+    if not paper.file_path:
+        raise HTTPException(
+            status_code=404,
+            detail="PDF file not found"
         )
 
     file_path = Path(paper.file_path)

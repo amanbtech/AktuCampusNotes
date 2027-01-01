@@ -16,7 +16,13 @@ let selectedSubject = "";
 let currentResources = [];
 
 async function apiRequest(endpoint) {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`);
+    let response;
+
+    try {
+        response = await fetch(`${API_BASE_URL}${endpoint}`);
+    } catch {
+        throw new Error("Unable to reach the server. Please make sure the backend is running.");
+    }
 
     if (!response.ok) {
         throw new Error(`Request failed: ${response.status}`);
@@ -169,27 +175,36 @@ async function loadUnits() {
 }
 
 async function getFilteredResources(unit = null) {
-    let endpoint = "";
+    const params = new URLSearchParams();
+    let basePath = "";
 
     if (currentSection === "papers") {
-        endpoint = `/papers/?year=${selectedYear}&branch=${encodeURIComponent(selectedBranch)}`;
+        basePath = "/papers/";
+        if (selectedYear !== null) params.set("year", selectedYear);
+        if (selectedBranch) params.set("branch", selectedBranch);
     }
 
     else if (currentSection === "notes") {
-        endpoint = `/notes/?semester=${selectedSemester}&branch=${encodeURIComponent(selectedBranch)}`;
+        basePath = "/notes/";
+        if (selectedSemester !== null) params.set("semester", selectedSemester);
+        if (selectedBranch) params.set("branch", selectedBranch);
     }
 
     else {
-        endpoint = `/expected-papers/?year=${selectedYear}&branch=${encodeURIComponent(selectedBranch)}`;
+        basePath = "/expected-papers/";
+        if (selectedYear !== null) params.set("year", selectedYear);
+        if (selectedBranch) params.set("branch", selectedBranch);
     }
 
+    const queryString = params.toString();
+    const endpoint = queryString ? `${basePath}?${queryString}` : basePath;
     const data = await apiRequest(endpoint);
 
     return data.filter(resource => {
-        const subjectMatches =
-            resource.subject.toLowerCase() === selectedSubject.toLowerCase();
-
         if (!selectedSubject) return true;
+
+        const subjectMatches =
+            (resource.subject || "").toLowerCase() === selectedSubject.toLowerCase();
 
         if (unit !== null) {
             return subjectMatches && resource.unit === unit;
@@ -257,6 +272,22 @@ function showMessage(message) {
 function goBack() {
     if (navigationHistory.length > 0) {
         const previous = navigationHistory.pop();
+
+        if (previous.heading === "Select Exam Year") {
+            selectedYear = null;
+            selectedBranch = "";
+            selectedSubject = "";
+        } else if (previous.heading === "Select Semester") {
+            selectedSemester = null;
+            selectedBranch = "";
+            selectedSubject = "";
+        } else if (previous.heading === "Select Branch") {
+            selectedBranch = "";
+            selectedSubject = "";
+        } else if (previous.heading === "Select Subject") {
+            selectedSubject = "";
+        }
+
         showItems(previous.heading, previous.items);
     } else {
         content.classList.add("hidden");

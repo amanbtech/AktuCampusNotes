@@ -17,7 +17,6 @@ router = APIRouter(
 @router.get("/")
 def get_papers(
     year: int = None,
-    branch: str = None,
     subject: str = None,
     db: Session = Depends(get_db)
 ):
@@ -25,9 +24,6 @@ def get_papers(
 
     if year is not None:
         query = query.filter(Paper.year == year)
-
-    if branch:
-        query = query.filter(Paper.branch.ilike(f"%{branch}%"))
 
     if subject:
         query = query.filter(Paper.subject.ilike(f"%{subject}%"))

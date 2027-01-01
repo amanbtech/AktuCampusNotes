@@ -34,7 +34,6 @@ async function apiRequest(endpoint) {
 function resetSelection() {
     selectedYear = null;
     selectedSemester = null;
-    selectedBranch = "";
     selectedSubject = "";
     currentResources = [];
 }
