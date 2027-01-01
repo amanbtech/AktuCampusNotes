@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKTU Study Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="logo">AKTU Study Hub</div>
+        <p>Your Academic Resource Platform</p>
+    </header>
+
+    <main>
+
+        <section class="hero">
+            <h1>Welcome to AKTU Study Hub</h1>
+            <p>Access your academic resources in one place.</p>
+        </section>
+
+        <section class="sections">
+
+            <div class="section-card" onclick="openSection('papers')">
+                <h2>Previous Year Papers</h2>
+                <p>Explore previous examination papers.</p>
+                <span>Explore →</span>
+            </div>
+
+            <div class="section-card" onclick="openSection('notes')">
+                <h2>Study Notes</h2>
+                <p>Access semester-wise study materials.</p>
+                <span>Explore →</span>
+            </div>
+
+            <div class="section-card" onclick="openSection('expected')">
+                <h2>Expected Paper Pattern</h2>
+                <p>Explore expected practice papers.</p>
+                <span>Explore →</span>
+            </div>
+
+        </section>
+
+        <section id="content-section" class="hidden">
+
+            <button class="back-button" onclick="goBack()">
+                ← Back
+            </button>
+
+            <h2 id="section-title"></h2>
+
+            <div id="items-container"></div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2027 AKTU Study Hub. All Rights Reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
