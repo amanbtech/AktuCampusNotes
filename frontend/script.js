@@ -247,7 +247,6 @@ async function apiRequest(endpoint) {
 function resetSelection() {
     selectedYear = null;
     selectedSemester = null;
-    selectedBranch = "";
     selectedSubject = "";
     currentResources = [];
 }
@@ -339,10 +338,6 @@ async function selectItem(item) {
         await loadBranches();
     }
 
-    else if (heading === "Select Branch") {
-        selectedBranch = item;
-        await loadSubjects();
-    }
 
     else if (heading === "Select Subject") {
         selectedSubject = item;
@@ -359,23 +354,6 @@ async function selectItem(item) {
     }
 }
 
-async function loadBranches() {
-    try {
-        const data = await getFilteredResources();
-
-        const branches = [
-            ...new Set(
-                data
-                    .map(resource => resource.branch)
-                    .filter(Boolean)
-            )
-        ];
-
-        showItems("Select Branch", branches);
-    } catch (error) {
-        showMessage(error.message);
-    }
-}
 
 async function loadSubjects() {
     try {
@@ -441,10 +419,6 @@ async function getFilteredResources(unit = null) {
         if (selectedSemester !== null) {
             params.set("semester", selectedSemester);
         }
-
-        if (selectedBranch) {
-            params.set("branch", selectedBranch);
-        }
     }
 
     else {
@@ -454,9 +428,6 @@ async function getFilteredResources(unit = null) {
             params.set("year", selectedYear);
         }
 
-        if (selectedBranch) {
-            params.set("branch", selectedBranch);
-        }
     }
 
     const queryString = params.toString();
@@ -550,18 +521,11 @@ function goBack() {
 
         if (previous.heading === "Select Exam Year") {
             selectedYear = null;
-            selectedBranch = "";
             selectedSubject = "";
         }
 
         else if (previous.heading === "Select Semester") {
             selectedSemester = null;
-            selectedBranch = "";
-            selectedSubject = "";
-        }
-
-        else if (previous.heading === "Select Branch") {
-            selectedBranch = "";
             selectedSubject = "";
         }
 
