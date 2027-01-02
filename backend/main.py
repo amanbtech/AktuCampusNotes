@@ -37,6 +37,7 @@ default_origins = [
     "http://127.0.0.1:63342",
     "http://localhost:63342",
     "https://amanbtech.github.io",
+    "https://aktu-maincampus-otes.onrender.com",
 ]
 extra_origins = [
     origin.strip()
